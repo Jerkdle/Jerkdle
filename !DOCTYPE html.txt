@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>JERKDLE</title>
+
+<style>
+:root{
+--bg:#121213;
+--text:#ffffff;
+--border:#3a3a3c;
+--green:#6aaa64;
+--yellow:#c9b458;
+--gray:#3a3a3c;
+}
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Arial,Helvetica,sans-serif;
+}
+
+body{
+background:var(--bg);
+color:var(--text);
+display:flex;
+flex-direction:column;
+align-items:center;
+padding-bottom:60px;
+}
+
+header{
+padding:20px;
+text-align:center;
+border-bottom:1px solid #333;
+width:100%;
+}
+
+h1{
+font-size:3rem;
+letter-spacing:4px;
+}
+
+.subtitle{
+color:#aaa;
+margin-top:8px;
+}
+
+.stats{
+display:flex;
+gap:15px;
+margin:20px;
+flex-wrap:wrap;
+justify-content:center;
+}
+
+.stat{
+background:#1f1f1f;
+padding:10px 15px;
+border-radius:10px;
+}
+
+.board{
+display:grid;
+grid-template-columns:repeat(4,70px);
+grid-template-rows:repeat(6,70px);
+gap:5px;
+}
+
+.tile{
+width:70px;
+height:70px;
+border:2px solid var(--border);
+display:flex;
+justify-content:center;
+align-items:center;
+font-size:2rem;
+font-weight:bold;
+text-transform:uppercase;
+}
+
+.green{
+background:var(--green);
+border-color:var(--green);
+}
+
+.yellow{
+background:var(--yellow);
+border-color:var(--yellow);
+}
+
+.gray{
+background:var(--gray);
+border-color:var(--gray);
+}
+
+@keyframes flip{
+0%{transform:rotateX(0);}
+50%{transform:rotateX(90deg);}
+100%{transform:rotateX(0);}
+}
+
+.flip{
+animation:flip .6s ease;
+}
+
+@keyframes pop{
+50%{transform:scale(1.15);}
+}
+
+.pop{
+animation:pop .15s ease;
+}
+
+@keyframes shake{
+20%{transform:translateX(-8px);}
+40%{transform:translateX(8px);}
+60%{transform:translateX(-8px);}
+80%{transform:translateX(8px);}
+}
+
+.shake{
+animation:shake .4s ease;
+}
+
+.message{
+height:40px;
+margin:10px;
+font-weight:bold;
+}
+
+.keyboard{
+margin-top:20px;
+display:flex;
+flex-direction:column;
+gap:6px;
+}
+
+.keyrow{
+display:flex;
+justify-content:center;
+gap:5px;
+}
+
+.key{
+height:58px;
+min-width:40px;
+border:none;
+background:#818384;
+color:white;
+font-weight:bold;
+border-radius:4px;
+cursor:pointer;
+}
+
+.big{
+min-width:70px;
+}
+
+.modal{
+display:none;
+position:fixed;
+inset:0;
+background:rgba(0,0,0,.8);
+justify-content:center;
+align-items:center;
+}
+
+.modal-content{
+background:#202020;
+padding:30px;
+border-radius:15px;
+max-width:500px;
+width:90%;
+text-align:center;
+}
+
+.share-btn{
+margin-top:15px;
+padding:12px 18px;
+border:none;
+background:var(--green);
+color:white;
+border-radius:8px;
+cursor:pointer;
+}
+
+.leaderboard{
+text-align:left;
+margin-top:20px;
+}
+
+.leaderboard div{
+padding:5px;
+border-bottom:1px solid #333;
+}
+
+#ticker{
+position:fixed;
+bottom:0;
+left:0;
+right:0;
+background:#191919;
+padding:10px;
+text-align:center;
+color:#f4c542;
+border-top:1px solid #333;
+}
+
+@media(max-width:600px){
+
+.board{
+grid-template-columns:repeat(4,60px);
+grid-template-rows:repeat(6,60px);
+}
+
+.tile{
+width:60px;
+height:60px;
+font-size:1.7rem;
+}
+
+h1{
+font-size:2rem;
+}
+
+}
+</style>
+</head>
+<body>
+
+<header>
+<h1>JERKDLE</h1>
+<div class="subtitle">
+The daily puzzle that is definitely not the same every day.
+</div>
+</header>
+
+<div class="stats">
+<div class="stat">🔥 Streak: <span id="streak">0</span></div>
+<div class="stat">🎯 Win Rate: 100%</div>
+<div class="stat">🌎 Players: 8,462,912</div>
+</div>
+
+<div class="message" id="message"></div>
+
+<div id="board" class="board"></div>
+
+<div class="keyboard">
+<div class="keyrow" id="r1"></div>
+<div class="keyrow" id="r2"></div>
+<div class="keyrow" id="r3"></div>
+</div>
+
+<div class="modal" id="modal">
+<div class="modal-content">
+
+<h2>🎉 You Won!</h2>
+
+<p>
+Today's JERKDLE answer was:
+<b>JERK</b>
+</p>
+
+<button class="share-btn" onclick="shareScore()">
+Share Score
+</button>
+
+<div class="leaderboard">
+
+<h3 style="margin-top:20px;">
+Global Leaderboard
+</h3>
+
+<div>#1 Steve - 1 guess</div>
+<div>#2 Linda - 1 guess</div>
+<div>#3 Dave - 1 guess</div>
+<div>#4 Literally Everyone - 1 guess</div>
+<div>#5 You - Eventually</div>
+
+</div>
+
+</div>
+</div>
+
+<div id="ticker">
+BREAKING: Experts believe today's word may be JERK.
+</div>
+
+<script>
+
+const ANSWER = "JERK";
+
+let row = 0;
+let col = 0;
+let gameOver = false;
+
+const board = document.getElementById("board");
+
+for(let r=0;r<6;r++){
+
+for(let c=0;c<4;c++){
+
+let tile=document.createElement("div");
+
+tile.className="tile";
+
+tile.id=`${r}-${c}`;
+
+board.appendChild(tile);
+
+}
+
+}
+
+let streak
