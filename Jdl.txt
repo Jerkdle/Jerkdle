@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>JERKDLE</title>
+
+<style>
+
+:root{
+  --bg:#121213;
+  --tile:#3a3a3c;
+  --border:#565758;
+  --green:#6aaa64;
+  --yellow:#c9b458;
+  --gray:#3a3a3c;
+  --text:white;
+}
+
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:Arial, Helvetica, sans-serif;
+}
+
+body{
+  background:var(--bg);
+  color:var(--text);
+  min-height:100vh;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+}
+
+header{
+  width:100%;
+  border-bottom:1px solid #333;
+  text-align:center;
+  padding:15px;
+}
+
+h1{
+  font-size:3rem;
+  letter-spacing:3px;
+}
+
+.subtitle{
+  color:#aaa;
+  margin-top:5px;
+}
+
+.stats{
+  display:flex;
+  gap:20px;
+  margin:20px 0;
+  flex-wrap:wrap;
+  justify-content:center;
+}
+
+.stat{
+  background:#1f1f1f;
+  padding:10px 15px;
+  border-radius:10px;
+}
+
+.board{
+  display:grid;
+  grid-template-columns:repeat(4,70px);
+  grid-template-rows:repeat(6,70px);
+  gap:6px;
+  margin-top:10px;
+}
+
+.tile{
+  border:2px solid var(--border);
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  font-size:2rem;
+  font-weight:bold;
+  text-transform:uppercase;
+  background:#121213;
+}
+
+.green{
+  background:var(--green);
+  border-color:var(--green);
+}
+
+.yellow{
+  background:var(--yellow);
+  border-color:var(--yellow);
+}
+
+.gray{
+  background:var(--gray);
+  border-color:var(--gray);
+}
+
+@keyframes flip {
+  0%{
+    transform:rotateX(0);
+  }
+
+  50%{
+    transform:rotateX(90deg);
+  }
+
+  100%{
+    transform:rotateX(0);
+  }
+}
+
+.flip{
+  animation:flip .6s ease;
+}
+
+@keyframes pop {
+  50%{
+    transform:scale(1.15);
+  }
+}
+
+.pop{
+  animation:pop .15s ease;
+}
+
+@keyframes shake {
+
+  0%{transform:translateX(0);}
+  20%{transform:translateX(-8px);}
+  40%{transform:translateX(8px);}
+  60%{transform:translateX(-8px);}
+  80%{transform:translateX(8px);}
+  100%{transform:translateX(0);}
+}
+
+.shake{
+  animation:shake .4s;
+}
+
+.keyboard{
+  margin-top:25px;
+  display:flex;
+  flex-direction:column;
+  gap:6px;
+}
+
+.keyrow{
+  display:flex;
+  justify-content:center;
+  gap:6px;
+}
+
+.key{
+  min-width:42px;
+  height:58px;
+  border:none;
+  border-radius:4px;
+  font-weight:bold;
+  color:white;
+  background:#818384;
+  cursor:pointer;
+}
+
+.bigkey{
+  min-width:75px;
+}
+
+.message{
+  height:35px;
+  margin-top:15px;
+  font-weight:bold;
+}
+
+#ticker{
+  position:fixed;
+  bottom:0;
+  width:100%;
+  background:#1a1a1a;
+  padding:10px;
+  text-align:center;
+  color:#f5c542;
+  border-top:1px solid #333;
+}
+
+.modal{
+  display:none;
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,.85);
+  justify-content:center;
+  align-items:center;
+}
+
+.modal-content{
+  background:#202020;
+  width:90%;
+  max-width:500px;
+  padding:30px;
+  border-radius:15px;
+  text-align:center;
+}
+
+.modal-content h2{
+  margin-bottom:15px;
+}
+
+.share-btn{
+  margin-top:15px;
+  background:#6aaa64;
+  border:none;
+  color:white;
+  padding:12px 20px;
+  font-size:16px;
+  cursor:pointer;
+  border-radius:8px;
+}
+
+.leaderboard{
+  text-align:left;
+  margin-top:20px;
+}
+
+.leaderboard div{
+  padding:6px;
+  border-bottom:1px solid #333;
+}
+
+@media(max-width:600px){
+
+  .board{
+    grid-template-columns:repeat(4,60px);
+    grid-template-rows:repeat(6,60px);
+  }
+
+  h1{
+    font-size:2.2rem;
+  }
+
+}
+</style>
+</head>
+
+<body>
+
+<header>
+
+<h1>JERKDLE</h1>
+
+<div class="subtitle">
+The daily puzzle that somehow always feels familiar.
+</div>
+
+</header>
+
+<div class="stats">
+
+<div class="stat">
+🔥 Streak:
+<span id="streak">0</span>
+</div>
+
+<div class="stat">
+🎯 Win Rate: 100%
+</div>
+
+<div class="stat">
+🌎 Players: 8,462,912
+</div>
+
+</div>
+
+<div class="message" id="message"></div>
+
+<div id="board" class="board"></div>
+
+<div class="keyboard">
+
+<div class="keyrow" id="row1"></div>
+
+<div class="keyrow" id="row2"></div>
+
+<div class="keyrow" id="row3"></div>
+
+</div>
+
+<div class="modal" id="winModal">
+
+<div class="modal-content">
+
+<h2>🎉 Puzzle Solved!</h2>
+
+<p>
+Today's Jerkdle was:
+<strong>JERK</strong>
+</p>
+
+<p style="margin-top:10px;">
+After exhaustive linguistic analysis,
+you discovered it was JERK again.
+</p>
+<button class="share-btn" onclick="shareScore()">
+📤 Share Score
+</button>
+
+<div class="leaderboard">
+
+<h3 style="margin-top:20px;">
+Global Leaderboard
+</h3>
+
+<div>#1 Steve - 1 guess</div>
+<div>#2 Linda - 1 guess</div>
+<div>#3 Dave - 1 guess</div>
+<div>#4 Everyone Else - 1 guess</div>
+<div>#5 You - Eventually</div>
+
+</div>
+
+</div>
+</div>
+
+<div id="ticker">
+BREAKING: Experts predict today's word might be JERK.
+</div>
+
+<script>
+
+const ANSWER = "JERK";
+
+let currentRow = 0;
+let currentCol = 0;
+let gameOver = false;
+
+const board = document.getElementById("board");
+
+const streakElement =
+document.getElementById("streak");
+
+let streak =
+parseInt(
+localStorage.getItem(
+"jerkdleStreak"
+)
+) || 0;
+
+streakElement.textContent = streak;
+
+for(let r=0;r<6;r++){
+
+  for(let c=0;c<4;c++){
+
+    const tile =
+    document.createElement("div");
+
+    tile.classList.add("tile");
+
+    tile.id =
+    `tile-${r}-${c}`;
+
+    board.appendChild(tile);
+  }
+}
+
+const keyboardLayout = [
+"QWERTYUIOP",
+"ASDFGHJKL",
+"ENTERZXCVBNM⌫"
+];
+
+const keyboardRows = [
+document.getElementById("row1"),
+document.getElementById("row2"),
+document.getElementById("row3")
+];
+
+keyboardLayout.forEach((row,rowIndex)=>{
+
+  let keys = [];
+
+  if(rowIndex === 2){
+
+      keys = [
+      "ENTER",
+      ...row.replace("ENTER","")
+             .replace("⌫","")
+             .split(""),
+      "⌫"
+      ];
+
+  } else {
+
+      keys = row.split("");
+
+  }
+
+  keys.forEach(key=>{
+
+      const btn =
+      document.createElement("button");
+
+      btn.textContent = key;
+
+      btn.classList.add("key");
+
+      if(key==="ENTER"
+      || key==="⌫")
+      {
+        btn.classList.add("bigkey");
+      }
+
+      btn.onclick =
+      ()=>handleKey(key);
+
+      keyboardRows[rowIndex]
+      .appendChild(btn);
+
+  });
+
+});
+
+function handleKey(key){
+
+if(gameOver) return;
+
+if(key==="ENTER"){
+
+  submitGuess();
+  return;
+
+}
+
+if(key==="⌫"){
+
+  if(currentCol>0){
+
+    currentCol--;
+
+    const tile =
+    document.getElementById(
+      `tile-${currentRow}-${currentCol}`
+    );
+
+    tile.textContent="";
+  }
+
+  return;
+}
+
+if(currentCol>=4) return;
+
+const tile =
+document.getElementById(
+`tile-${currentRow}-${currentCol}`
+);
+
+tile.textContent = key;
+
+tile.classList.add("pop");
+
+setTimeout(()=>{
+tile.classList.remove("pop");
+},150);
+
+currentCol++;
+
+}
+
+function submitGuess(){
+
+if(currentCol !== 4){
+
+  shakeRow();
+
+  setMessage(
+  "Need exactly four letters!"
+  );
+
+  return;
+}
+
+let guess = "";
+
+for(let c=0;c<4;c++){
+
+guess +=
+document.getElementById(
+`tile-${currentRow}-${c}`
+).textContent;
+
+}
+
+revealGuess(guess);
+
+}
+
+function revealGuess(guess){
+
+const answerChars =
+ANSWER.split("");
+
+const colors =
+["gray","gray","gray","gray"];
+
+for(let i=0;i<4;i++){
+
+if(
+guess[i]===answerChars[i]
+){
+
+colors[i]="green";
+
+answerChars[i]=null;
+
+}
+
+}
+
+for(let i=0;i<4;i++){
+
+if(colors[i]==="green")
+continue;
+
+let index =
+answerChars.indexOf(
+guess[i]
+);
+
+if(index!==-1){
+
+colors[i]="yellow";
+
+answerChars[index]=null;
+
+}
+
+}
+for(let i=0;i<4;i++){
+
+const tile =
+document.getElementById(
+`tile-${currentRow}-${i}`
+);
+
+setTimeout(()=>{
+
+tile.classList.add("flip");
+tile.classList.add(colors[i]);
+
+}, i * 350);
+
+}
+
+setTimeout(()=>{
+
+updateKeyboard(
+guess,
+colors
+);
+
+if(guess===ANSWER){
+
+winGame();
+return;
+
+}
+
+currentRow++;
+currentCol=0;
+
+if(currentRow>=6){
+
+gameOver=true;
+
+setMessage(
+"Game over. The answer was JERK."
+);
+
+}
+
+},1700);
+
+}
+
+function updateKeyboard(
+guess,
+colors
+){
+
+for(let i=0;i<guess.length;i++){
+
+const letter =
+guess[i];
+
+document
+.querySelectorAll(".key")
+.forEach(key=>{
+
+if(key.textContent !== letter)
+return;
+
+if(colors[i]==="green"){
+
+key.style.background =
+"#6aaa64";
+
+}
+else if(colors[i]==="yellow"){
+
+if(key.style.background
+!== "rgb(106, 170, 100)"){
+
+key.style.background =
+"#c9b458";
+
+}
+
+}
+else{
+
+if(
+!key.style.background ||
+key.style.background ===
+"rgb(129, 131, 132)"
+){
+
+key.style.background =
+"#3a3a3c";
+
+}
+
+}
+
+});
+
+}
+
+}
+
+function shakeRow(){
+
+for(let c=0;c<4;c++){
+
+const tile =
+document.getElementById(
+`tile-${currentRow}-${c}`
+);
+
+tile.classList.add("shake");
+
+setTimeout(()=>{
+tile.classList.remove("shake");
+},400);
+
+}
+
+}
+
+function winGame(){
+
+gameOver=true;
+
+streak++;
+
+localStorage.setItem(
+"jerkdleStreak",
+streak
+);
+
+streakElement.textContent =
+streak;
+
+document
+.getElementById(
+"winModal"
+)
+.style.display = "flex";
+
+}
+
+function shareScore(){
+
+const score =
+`🟩🟩🟩🟩
+
+JERKDLE
+1/6
+
+The answer was somehow JERK again.`;
+
+navigator.clipboard
+.writeText(score);
+
+alert(
+"Score copied!"
+);
+
+}
+
+function setMessage(text){
+
+document.getElementById(
+"message"
+).textContent=text;
+
+}
+
+document.addEventListener(
+"keydown",
+(e)=>{
+
+if(gameOver) return;
+
+if(e.key==="Enter")
+return handleKey(
+"ENTER"
+);
+
+if(e.key==="Backspace")
+return handleKey(
+"⌫"
+);
+
+const letter =
+e.key.toUpperCase();
+
+if(
+letter.match(/^[A-Z]$/)
+){
+
+handleKey(letter);
+
+}
+
+}
+);
+
+const tickerMessages = [
+
+"BREAKING: Today's word may be JERK.",
+
+"BREAKING: Analysts expect JERK tomorrow.",
+
+"BREAKING: Sources confirm JERK remains popular.",
+
+"BREAKING: Eight million people guessed JERK.",
+
+"BREAKING: Linguists are investigating why it's always JERK."
+
+];
+
+let tickerIndex = 0;
+
+setInterval(()=>{
+
+tickerIndex++;
+
+document.getElementById(
+"ticker"
+).textContent =
+tickerMessages[
+tickerIndex %
+tickerMessages.length
+];
+
+},4000);
+
+</script>
