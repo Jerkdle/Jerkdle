@@ -15,6 +15,23 @@ background:linear-gradient(
 180deg,#ff76c8,#ff4696,#7d3cff,#120021);
 }
 
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>JERKDLE</title>
+
+<style>
+body{
+margin:0;
+font-family:Arial,sans-serif;
+text-align:center;
+color:white;
+background:linear-gradient(
+180deg,#ff76c8,#ff4696,#7d3cff,#120021);
+}
+
 h1{
 font-size:60px;
 margin:10px;
@@ -247,5 +264,345 @@ news[n%news.length];
 
 </script>
 
+</body>
+</html>
+
+#board{
+display:grid;
+grid-template-columns:repeat(4,70px);
+gap:5px;
+justify-content:center;
+margin:20px;
+}
+
+.tile{
+width:70px;
+height:70px;
+border:2px solid cyan;
+background:rgba(0,0,0,.2);
+display:flex;
+align-items:center;
+justify-content:center;
+font-size:32px;
+font-weight:bold;
+}
+
+.green{background:#00ff88;}
+.yellow{background:#ffd43b;}
+.gray{background:#444;}
+
+@keyframes flip{
+50%{transform:rotateX(90deg);}
+}
+
+.flip{animation:flip .5s;}
+
+input{
+font-size:24px;
+padding:8px;
+text-transform:uppercase;
+width:140px;
+text-align:center;
+}
+
+button{
+font-size:20px;
+padding:8px 15px;
+}
+
+#ticker{
+position:fixed;
+bottom:0;
+left:0;
+right:0;
+background:#220022;
+padding:10px;
+color:cyan;
+}
+</style>
+</head>
+
+<body>
+
+<div style="font-size:36px">
+🌴 🌴 🌴 🌴 🌴
+</div>
+
+<h1>JERKDLE</h1>
+
+<div>🏎══════════════🏎</div>
+
+<p>Welcome to Vice County</p>
+
+<p id="daily"></p>
+
+<div id="board"></div>
+
+<input id="guess" maxlength="4">
+<button onclick="play()">Guess</button>
+
+<p id="msg"></p>
+
+<div id="ticker">
+🌴 Vice County Forecast: Neon skies tonight.
+</div>
+
+<script>
+
+const words=[
+"JERK",
+"JORK",
+"BEAT",
+"HOGS",
+"JENK",
+"WANK"
+];
+
+const start=new Date("2026-01-01");
+const today=new Date();
+
+const day=Math.floor(
+(today-start)/(1000*60*60*24)
+);
+
+const answer=
+words[Math.abs(day)%words.length];
+
+document.getElementById("daily")
+.innerHTML="Puzzle #" + day;
+
+for(let i=0;i<24;i++){
+
+let d=document.createElement("div");
+
+d.className="tile";
+
+d.id="t"+i;
+
+board.appendChild(d);
+
+}
+
+let row=0;
+
+function play(){
+
+let guess=
+document.getElementById("guess")
+.value.toUpperCase();
+
+if(guess.length!==4)return;
+
+let rem=answer.split("");
+
+let colors=[
+"gray","gray","gray","gray"
+];
+
+for(let i=0;i<4;i++){
+
+if(guess[i]===answer[i]){
+
+colors[i]="green";
+
+rem[i]=null;
+
+}
+
+}
+
+for(let i=0;i<4;i++){
+
+if(colors[i]==="green")
+continue;
+
+let idx=
+rem.indexOf(guess[i]);
+
+if(idx!==-1){
+
+colors[i]="yellow";
+
+rem[idx]=null;
+
+}
+
+}
+
+for(let i=0;i<4;i++){
+
+let tile=
+document.getElementById(
+"t"+(row*4+i)
+);
+
+tile.innerHTML=guess[i];
+
+setTimeout(()=>{
+
+tile.classList.add("flip");
+tile.classList.add(colors[i]);
+
+},i*250);
+
+}
+
+if(guess===answer){
+
+msg.innerHTML=
+"🎉 Correct!";
+
+return;
+
+}
+
+row++;
+
+if(row>=6){
+
+msg.innerHTML=
+"Game Over. Word was " +
+answer;
+
+}
+
+document.getElementById("guess")
+.value="";
+}
+
+const news=[
+"🌴 Neon skies tonight.",
+"🏎 Ocean Drive traffic slow.",
+"🎵 Synthwave radio booming.",
+"🌊 Sunset expected at 7 PM.",
+"📰 Daily puzzle updated."
+];
+
+let n=0;
+
+setInterval(()=>{
+
+n++;
+
+ticker.innerHTML=
+news[n%news.length];
+
+},3000);
+
+</script>
+
+  /* KEYBOARD ADDON */
+
+document.body.insertAdjacentHTML(
+"beforeend",
+`
+<style>
+#kb{
+margin-top:20px;
+max-width:420px;
+margin-left:auto;
+margin-right:auto;
+}
+
+#kb button{
+width:36px;
+height:46px;
+margin:2px;
+border:none;
+border-radius:5px;
+font-weight:bold;
+background:#444;
+color:white;
+cursor:pointer;
+}
+</style>
+
+<div id="kb"></div>
+`
+);
+
+const keyboardLetters=
+"QWERTYUIOPASDFGHJKLZXCVBNM";
+
+keyboardLetters.split("")
+.forEach(l=>{
+
+let b=
+document.createElement("button");
+
+b.innerHTML=l;
+
+b.id="k"+l;
+
+b.onclick=()=>{
+
+document.getElementById("guess")
+.value+=l;
+
+};
+
+document.getElementById("kb")
+.appendChild(b);
+
+});
+
+const oldPlay=play;
+
+play=function(){
+
+let currentGuess=
+document.getElementById("guess")
+.value.toUpperCase();
+
+oldPlay();
+
+currentGuess.split("")
+.forEach(letter=>{
+
+let key=
+document.getElementById(
+"k"+letter
+);
+
+if(key){
+
+if(answer.includes(letter)){
+
+key.style.background=
+"#ffd43b";
+
+}
+
+if(
+answer.indexOf(letter)>=0 &&
+currentGuess.indexOf(letter)>=0
+){
+
+key.style.background=
+"#ffd43b";
+
+}
+
+}
+
+});
+
+if(currentGuess===answer){
+
+currentGuess
+.split("")
+.forEach(letter=>{
+
+document.getElementById(
+"k"+letter
+).style.background=
+"#00ff88";
+
+});
+
+}
+
+};
+  
 </body>
 </html>
