@@ -1,72 +1,232 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>JERKDLE</title>
 
-if(gameOver) return;
+<style>
+body{
+background:#121213;
+color:white;
+font-family:Arial,sans-serif;
+text-align:center;
+margin:0;
+}
 
-if(e.key==="Enter")
-press("ENTER");
+h1{margin:20px;}
 
-else if(e.key==="Backspace")
-press("BACK");
+#board{
+display:grid;
+grid-template-columns:repeat(4,70px);
+gap:5px;
+justify-content:center;
+margin:20px;
+}
 
-else{
+.tile{
+width:70px;
+height:70px;
+border:2px solid #555;
+display:flex;
+align-items:center;
+justify-content:center;
+font-size:32px;
+font-weight:bold;
+}
 
-const l=
-e.key.toUpperCase();
+.green{background:#6aaa64;}
+.yellow{background:#c9b458;}
+.gray{background:#3a3a3c;}
 
-if(/^[A-Z]$/.test(l))
-press(l);
+@keyframes flip{
+0%{transform:rotateX(0);}
+50%{transform:rotateX(90deg);}
+100%{transform:rotateX(0);}
+}
 
+.flip{
+animation:flip .5s;
+}
+
+input{
+font-size:24px;
+padding:8px;
+text-transform:uppercase;
+text-align:center;
+width:120px;
+}
+
+button{
+font-size:20px;
+padding:8px 15px;
+cursor:pointer;
+}
+
+#msg{
+margin:20px;
+font-size:20px;
+}
+
+#ticker{
+position:fixed;
+bottom:0;
+left:0;
+right:0;
+background:#222;
+padding:10px;
+color:gold;
+}
+</style>
+</head>
+
+<body>
+
+<h1>JERKDLE</h1>
+
+<p>The daily word puzzle.</p>
+
+<div id="board"></div>
+
+<div>
+<input id="guess" maxlength="4">
+<button onclick="play()">Guess</button>
+</div>
+
+<div id="msg"></div>
+
+<div id="ticker">
+BREAKING: Experts believe the answer is JERK.
+</div>
+
+<script>
+
+const answer="JERK";
+
+let row=0;
+
+const board=document.getElementById("board");
+
+for(let r=0;r<6;r++){
+for(let c=0;c<4;c++){
+let d=document.createElement("div");
+d.className="tile";
+d.id=`${r}-${c}`;
+board.appendChild(d);
+}
+}
+
+function play(){
+
+let guess=
+document.getElementById("guess")
+.value.toUpperCase();
+
+if(guess.length!==4){
+msg.innerHTML=
+"Enter 4 letters.";
+return;
+}
+
+let remaining=
+answer.split("");
+
+let colors=
+["gray","gray","gray","gray"];
+
+for(let i=0;i<4;i++){
+
+if(guess[i]===answer[i]){
+colors[i]="green";
+remaining[i]=null;
 }
 
 }
+
+for(let i=0;i<4;i++){
+
+if(colors[i]==="green")
+continue;
+
+let idx=
+remaining.indexOf(
+guess[i]
 );
 
-function shareScore(){
-
-const text=
-`🟩🟩🟩🟩
-
-JERKDLE
-1/6
-
-It was JERK again.`;
-
-navigator.clipboard
-.writeText(text);
-
-alert(
-"Copied to clipboard!"
-);
+if(idx!==-1){
+colors[i]="yellow";
+remaining[idx]=null;
+}
 
 }
 
-const headlines=[
+for(let i=0;i<4;i++){
 
-"BREAKING: Experts predict the answer is JERK.",
+let tile=
+document.getElementById(
+`${row}-${i}`
+);
 
-"BREAKING: Tomorrow's answer may also be JERK.",
+tile.innerHTML=guess[i];
 
-"BREAKING: Linguists studying why it's always JERK.",
+setTimeout(()=>{
 
-"BREAKING: Millions solve today's JERK puzzle.",
+tile.classList.add("flip");
+tile.classList.add(colors[i]);
 
-"BREAKING: Investors bullish on JERK futures."
+},i*300);
+
+}
+
+if(guess===answer){
+
+setTimeout(()=>{
+
+msg.innerHTML=
+"🎉 You won! It was JERK.";
+
+},1400);
+
+return;
+
+}
+
+row++;
+
+if(row>=6){
+
+msg.innerHTML=
+"Game Over. Word was JERK.";
+
+}
+
+document.getElementById("guess")
+.value="";
+
+}
+
+const news=[
+
+"BREAKING: Experts believe the answer is JERK.",
+
+"BREAKING: Tomorrow's answer may be JERK.",
+
+"BREAKING: Millions solve today's JERK.",
+
+"BREAKING: Research continues into why it is always JERK."
 
 ];
 
-let ticker=0;
+let n=0;
 
 setInterval(()=>{
 
-ticker++;
+n++;
 
-document.getElementById(
-"ticker"
-).textContent=
-headlines[
-ticker % headlines.length
-];
+ticker.innerHTML=
+news[n%news.length];
 
-},4000);
+},3000);
 
 </script>
 
