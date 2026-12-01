@@ -7,14 +7,21 @@
 
 <style>
 body{
-background:#121213;
-color:white;
+margin:0;
 font-family:Arial,sans-serif;
 text-align:center;
-margin:0;
+color:white;
+background:linear-gradient(
+180deg,#ff76c8,#ff4696,#7d3cff,#120021);
 }
 
-h1{margin:20px;}
+h1{
+font-size:60px;
+margin:10px;
+color:#ff9aed;
+text-shadow:0 0 10px #ff9aed,
+0 0 25px #00ffff;
+}
 
 #board{
 display:grid;
@@ -27,7 +34,8 @@ margin:20px;
 .tile{
 width:70px;
 height:70px;
-border:2px solid #555;
+border:2px solid cyan;
+background:rgba(0,0,0,.2);
 display:flex;
 align-items:center;
 justify-content:center;
@@ -35,37 +43,27 @@ font-size:32px;
 font-weight:bold;
 }
 
-.green{background:#6aaa64;}
-.yellow{background:#c9b458;}
-.gray{background:#3a3a3c;}
+.green{background:#00ff88;}
+.yellow{background:#ffd43b;}
+.gray{background:#444;}
 
 @keyframes flip{
-0%{transform:rotateX(0);}
 50%{transform:rotateX(90deg);}
-100%{transform:rotateX(0);}
 }
 
-.flip{
-animation:flip .5s;
-}
+.flip{animation:flip .5s;}
 
 input{
 font-size:24px;
 padding:8px;
 text-transform:uppercase;
+width:140px;
 text-align:center;
-width:120px;
 }
 
 button{
 font-size:20px;
 padding:8px 15px;
-cursor:pointer;
-}
-
-#msg{
-margin:20px;
-font-size:20px;
 }
 
 #ticker{
@@ -73,48 +71,75 @@ position:fixed;
 bottom:0;
 left:0;
 right:0;
-background:#222;
+background:#220022;
 padding:10px;
-color:gold;
+color:cyan;
 }
 </style>
 </head>
 
 <body>
 
+<div style="font-size:36px">
+🌴 🌴 🌴 🌴 🌴
+</div>
+
 <h1>JERKDLE</h1>
 
-<p>The daily word puzzle.</p>
+<div>🏎══════════════🏎</div>
+
+<p>Welcome to Vice County</p>
+
+<p id="daily"></p>
 
 <div id="board"></div>
 
-<div>
 <input id="guess" maxlength="4">
 <button onclick="play()">Guess</button>
-</div>
 
-<div id="msg"></div>
+<p id="msg"></p>
 
 <div id="ticker">
-BREAKING: Experts believe the answer is JERK.
+🌴 Vice County Forecast: Neon skies tonight.
 </div>
 
 <script>
 
-const answer="JERK";
+const words=[
+"JERK",
+"JORK",
+"BEAT",
+"HOGS",
+"JENK",
+"WANK"
+];
+
+const start=new Date("2026-01-01");
+const today=new Date();
+
+const day=Math.floor(
+(today-start)/(1000*60*60*24)
+);
+
+const answer=
+words[Math.abs(day)%words.length];
+
+document.getElementById("daily")
+.innerHTML="Puzzle #" + day;
+
+for(let i=0;i<24;i++){
+
+let d=document.createElement("div");
+
+d.className="tile";
+
+d.id="t"+i;
+
+board.appendChild(d);
+
+}
 
 let row=0;
-
-const board=document.getElementById("board");
-
-for(let r=0;r<6;r++){
-for(let c=0;c<4;c++){
-let d=document.createElement("div");
-d.className="tile";
-d.id=`${r}-${c}`;
-board.appendChild(d);
-}
-}
 
 function play(){
 
@@ -122,23 +147,22 @@ let guess=
 document.getElementById("guess")
 .value.toUpperCase();
 
-if(guess.length!==4){
-msg.innerHTML=
-"Enter 4 letters.";
-return;
-}
+if(guess.length!==4)return;
 
-let remaining=
-answer.split("");
+let rem=answer.split("");
 
-let colors=
-["gray","gray","gray","gray"];
+let colors=[
+"gray","gray","gray","gray"
+];
 
 for(let i=0;i<4;i++){
 
 if(guess[i]===answer[i]){
+
 colors[i]="green";
-remaining[i]=null;
+
+rem[i]=null;
+
 }
 
 }
@@ -149,13 +173,14 @@ if(colors[i]==="green")
 continue;
 
 let idx=
-remaining.indexOf(
-guess[i]
-);
+rem.indexOf(guess[i]);
 
 if(idx!==-1){
+
 colors[i]="yellow";
-remaining[idx]=null;
+
+rem[idx]=null;
+
 }
 
 }
@@ -164,7 +189,7 @@ for(let i=0;i<4;i++){
 
 let tile=
 document.getElementById(
-`${row}-${i}`
+"t"+(row*4+i)
 );
 
 tile.innerHTML=guess[i];
@@ -174,18 +199,14 @@ setTimeout(()=>{
 tile.classList.add("flip");
 tile.classList.add(colors[i]);
 
-},i*300);
+},i*250);
 
 }
 
 if(guess===answer){
 
-setTimeout(()=>{
-
 msg.innerHTML=
-"🎉 You won! It was JERK.";
-
-},1400);
+"🎉 Correct!";
 
 return;
 
@@ -196,25 +217,21 @@ row++;
 if(row>=6){
 
 msg.innerHTML=
-"Game Over. Word was JERK.";
+"Game Over. Word was " +
+answer;
 
 }
 
 document.getElementById("guess")
 .value="";
-
 }
 
 const news=[
-
-"BREAKING: Experts believe the answer is JERK.",
-
-"BREAKING: Tomorrow's answer may be JERK.",
-
-"BREAKING: Millions solve today's JERK.",
-
-"BREAKING: Research continues into why it is always JERK."
-
+"🌴 Neon skies tonight.",
+"🏎 Ocean Drive traffic slow.",
+"🎵 Synthwave radio booming.",
+"🌊 Sunset expected at 7 PM.",
+"📰 Daily puzzle updated."
 ];
 
 let n=0;
