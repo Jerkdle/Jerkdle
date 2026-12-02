@@ -25,22 +25,23 @@ text-shadow:0 0 10px #ff9aed,
 
 #board{
 display:grid;
-grid-template-columns:repeat(4,70px);
+grid-template-columns:repeat(6,min(60px,13vw));
 gap:5px;
 justify-content:center;
 margin:20px;
 }
 
 .tile{
-width:70px;
-height:70px;
+width:min(60px,13vw);
+height:min(60px,13vw);
 border:2px solid cyan;
 background:rgba(0,0,0,.2);
 display:flex;
 align-items:center;
 justify-content:center;
-font-size:32px;
+font-size:28px;
 font-weight:bold;
+box-sizing:border-box;
 }
 
 .green{background:#00ff88;}
@@ -57,7 +58,7 @@ input{
 font-size:24px;
 padding:8px;
 text-transform:uppercase;
-width:140px;
+width:180px;
 text-align:center;
 }
 
@@ -74,6 +75,58 @@ right:0;
 background:#220022;
 padding:10px;
 color:cyan;
+}
+
+/* ===== END SCREEN ===== */
+#endscreen{
+position:fixed;
+inset:0;
+background:rgba(10,0,25,.88);
+display:none;
+align-items:center;
+justify-content:center;
+z-index:100;
+}
+
+#endscreen.show{display:flex;}
+
+#endbox{
+background:linear-gradient(180deg,#2a0055,#120021);
+border:3px solid cyan;
+border-radius:16px;
+padding:30px 40px;
+max-width:340px;
+box-shadow:0 0 30px #00ffff,
+inset 0 0 20px rgba(255,154,237,.3);
+}
+
+#endtitle{
+font-size:44px;
+font-weight:bold;
+margin:0 0 10px;
+}
+
+#endtitle.win{
+color:#00ff88;
+text-shadow:0 0 15px #00ff88;
+}
+
+#endtitle.lose{
+color:#ff4696;
+text-shadow:0 0 15px #ff4696;
+}
+
+#endtext{
+font-size:20px;
+margin:10px 0 20px;
+}
+
+#endword{
+font-size:36px;
+font-weight:bold;
+letter-spacing:6px;
+color:#ffd43b;
+text-shadow:0 0 12px #ffd43b;
 }
 </style>
 </head>
@@ -94,8 +147,8 @@ color:cyan;
 
 <div id="board"></div>
 
-<input id="guess" maxlength="4">
-<button onclick="play()">Guess</button>
+<input id="guess" maxlength="6">
+<button id="guessBtn" onclick="play()">Guess</button>
 
 <p id="msg"></p>
 
@@ -103,16 +156,47 @@ color:cyan;
 🌴 Vice County Forecast: Neon skies tonight.
 </div>
 
+<div id="endscreen">
+<div id="endbox">
+<p id="endtitle"></p>
+<p id="endtext"></p>
+<p id="endword"></p>
+<button onclick="closeEnd()">View board</button>
+</div>
+</div>
+
 <script>
 
+const WORD_LENGTH=6;
+const MAX_GUESSES=6;
+const TOTAL_TILES=WORD_LENGTH*MAX_GUESSES;
+
+/* ====== EDIT THIS LIST ======
+   The game rotates through these in order, one per day. */
 const words=[
-"JERK",
-"JORK",
-"BEAT",
-"HOGS",
-"JENK",
-"WANK"
-];
+"JERKED",
+"WANKED",
+"JENKED",
+"HOGGED",
+"JACKED",
+"GOONED",
+"JELKED",
+"PUMPED",
+"GRIPED",
+"STROKE",
+"JERKIN",
+"THRUST",
+"STEWIE",
+"BRIANG",
+"JENKEM",
+"POOPED",
+"PISSED"
+].map(w=>w.toUpperCase());
+
+words.forEach(w=>{
+    if(w.length!==WORD_LENGTH)
+        console.warn(w+" is not "+WORD_LENGTH+" letters!");
+});
 
 const start=new Date("2026-01-01");
 const today=new Date();
@@ -130,7 +214,7 @@ document.getElementById("daily")
 const boardEl=
 document.getElementById("board");
 
-for(let i=0;i<24;i++){
+for(let i=0;i<TOTAL_TILES;i++){
 
 let d=document.createElement("div");
 
@@ -142,19 +226,54 @@ boardEl.appendChild(d);
 
 }
 
-/* These must be declared BEFORE loadGame() runs */
 let row=0;
 let gameOver=false;
 
-const saveKey="jerkdle-"+day;
+const saveKey="jerkdle6-"+day;
 
 function endGameUI(){
 
     document.getElementById("guess")
         .disabled=true;
 
-    document.querySelector("button")
+    document.getElementById("guessBtn")
         .disabled=true;
+}
+
+/* ===== END SCREEN ===== */
+function showEnd(won,guessCount){
+
+    const title=document.getElementById("endtitle");
+    const text=document.getElementById("endtext");
+    const wordEl=document.getElementById("endword");
+
+    if(won){
+
+        title.className="win";
+        title.innerHTML="🎉 YOU WIN!";
+        text.innerHTML=
+            "Solved in "+guessCount+
+            (guessCount===1?" guess":" guesses")+
+            ". Come back tomorrow!";
+        wordEl.innerHTML="";
+
+    }else{
+
+        title.className="lose";
+        title.innerHTML="💀 GAME OVER";
+        text.innerHTML="The word was:";
+        wordEl.innerHTML=answer;
+
+    }
+
+    document.getElementById("endscreen")
+        .classList.add("show");
+}
+
+function closeEnd(){
+
+    document.getElementById("endscreen")
+        .classList.remove("show");
 }
 
 function saveGame(){
@@ -165,7 +284,7 @@ function saveGame(){
         board:[]
     };
 
-    for(let i=0;i<24;i++){
+    for(let i=0;i<TOTAL_TILES;i++){
 
         let tile=document.getElementById("t"+i);
 
@@ -201,7 +320,6 @@ function loadGame(){
         tile.innerHTML=cell.letter;
 
         cell.classes.forEach(c=>{
-            // skip "flip" so the animation doesn't replay on reload
             if(c!=="flip" && c!=="tile")
                 tile.classList.add(c);
         });
@@ -212,17 +330,19 @@ function loadGame(){
 
         endGameUI();
 
-        // restore the end-of-game message after a reload
-        const lastRow=Math.min(row,5);
+        const lastRow=Math.min(row,MAX_GUESSES-1);
         let won=true;
-        for(let i=0;i<4;i++){
-            if(!document.getElementById("t"+(lastRow*4+i))
+        for(let i=0;i<WORD_LENGTH;i++){
+            if(!document.getElementById(
+                "t"+(lastRow*WORD_LENGTH+i))
                 .classList.contains("green")) won=false;
         }
 
         document.getElementById("msg").innerHTML=
             won ? "🎉 Correct!"
                 : "Game Over. Word was "+answer;
+
+        showEnd(won,lastRow+1);
     }
 }
 
@@ -236,15 +356,14 @@ let guessEl=document.getElementById("guess");
 
 let guess=guessEl.value.toUpperCase();
 
-if(guess.length!==4)return;
+if(guess.length!==WORD_LENGTH)return;
 
 let rem=answer.split("");
 
-let colors=[
-"gray","gray","gray","gray"
-];
+let colors=Array(WORD_LENGTH).fill("gray");
 
-for(let i=0;i<4;i++){
+/* Pass 1: greens */
+for(let i=0;i<WORD_LENGTH;i++){
 
 if(guess[i]===answer[i]){
 
@@ -256,7 +375,8 @@ rem[i]=null;
 
 }
 
-for(let i=0;i<4;i++){
+/* Pass 2: yellows (handles duplicate letters) */
+for(let i=0;i<WORD_LENGTH;i++){
 
 if(colors[i]==="green")
 continue;
@@ -274,11 +394,11 @@ rem[idx]=null;
 
 }
 
-for(let i=0;i<4;i++){
+for(let i=0;i<WORD_LENGTH;i++){
 
 let tile=
 document.getElementById(
-"t"+(row*4+i)
+"t"+(row*WORD_LENGTH+i)
 );
 
 tile.innerHTML=guess[i];
@@ -296,6 +416,9 @@ saveGame();
 
 guessEl.value="";
 
+/* wait for the tiles to finish flipping before the end screen */
+const endDelay=WORD_LENGTH*250+600;
+
 if(guess===answer){
 
 gameOver=true;
@@ -307,13 +430,17 @@ endGameUI();
 
 saveGame();
 
+const guessCount=row+1;
+
+setTimeout(()=>showEnd(true,guessCount),endDelay);
+
 return;
 
 }
 
 row++;
 
-if(row>=6){
+if(row>=MAX_GUESSES){
 
 gameOver=true;
 
@@ -326,12 +453,13 @@ endGameUI();
 
 saveGame();
 
+setTimeout(()=>showEnd(false,MAX_GUESSES),endDelay);
+
 }
 
-} /* end of play() */
+}
 
 
-/* Ticker runs once, outside play() */
 const news=[
 "🌴 Neon skies tonight.",
 "🏎 Ocean Drive traffic slow.",
@@ -351,7 +479,6 @@ document.getElementById("ticker")
 
 },3000);
 
-/* Press Enter to submit */
 document.getElementById("guess")
 .addEventListener("keydown",e=>{
     if(e.key==="Enter")play();
