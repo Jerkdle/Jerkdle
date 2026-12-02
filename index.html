@@ -142,13 +142,20 @@ boardEl.appendChild(d);
 
 }
 
-loadGame();
-}
-
+/* These must be declared BEFORE loadGame() runs */
 let row=0;
 let gameOver=false;
 
 const saveKey="jerkdle-"+day;
+
+function endGameUI(){
+
+    document.getElementById("guess")
+        .disabled=true;
+
+    document.querySelector("button")
+        .disabled=true;
+}
 
 function saveGame(){
 
@@ -193,29 +200,41 @@ function loadGame(){
 
         tile.innerHTML=cell.letter;
 
-        cell.classes.forEach(c=>
-            tile.classList.add(c)
-        );
+        cell.classes.forEach(c=>{
+            // skip "flip" so the animation doesn't replay on reload
+            if(c!=="flip" && c!=="tile")
+                tile.classList.add(c);
+        });
 
     });
 
     if(gameOver){
 
-        document.getElementById("guess")
-            .disabled=true;
+        endGameUI();
 
-        document.querySelector("button")
-            .disabled=true;
+        // restore the end-of-game message after a reload
+        const lastRow=Math.min(row,5);
+        let won=true;
+        for(let i=0;i<4;i++){
+            if(!document.getElementById("t"+(lastRow*4+i))
+                .classList.contains("green")) won=false;
+        }
+
+        document.getElementById("msg").innerHTML=
+            won ? "🎉 Correct!"
+                : "Game Over. Word was "+answer;
     }
 }
+
+loadGame();
 
 function play(){
 
 if(gameOver)return;
 
-let guess=
-document.getElementById("guess")
-.value.toUpperCase();
+let guessEl=document.getElementById("guess");
+
+let guess=guessEl.value.toUpperCase();
 
 if(guess.length!==4)return;
 
@@ -274,6 +293,9 @@ saveGame();
 },i*250);
 
 }
+
+guessEl.value="";
+
 if(guess===answer){
 
 gameOver=true;
@@ -281,11 +303,7 @@ gameOver=true;
 document.getElementById("msg")
 .innerHTML="🎉 Correct!";
 
-document.getElementById("guess")
-.disabled=true;
-
-document.querySelector("button")
-.disabled=true;
+endGameUI();
 
 saveGame();
 
@@ -304,16 +322,16 @@ document.getElementById("msg")
 "Game Over. Word was "+
 answer;
 
-document.getElementById("guess")
-.disabled=true;
-
-document.querySelector("button")
-.disabled=true;
+endGameUI();
 
 saveGame();
 
 }
 
+} /* end of play() */
+
+
+/* Ticker runs once, outside play() */
 const news=[
 "🌴 Neon skies tonight.",
 "🏎 Ocean Drive traffic slow.",
@@ -328,10 +346,16 @@ setInterval(()=>{
 
 n++;
 
-ticker.innerHTML=
-news[n%news.length];
+document.getElementById("ticker")
+.innerHTML=news[n%news.length];
 
 },3000);
+
+/* Press Enter to submit */
+document.getElementById("guess")
+.addEventListener("keydown",e=>{
+    if(e.key==="Enter")play();
+});
 
 </script>
 
