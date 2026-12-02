@@ -4,487 +4,295 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>JERKDLE</title>
-
 <style>
-body{
-margin:0;
-font-family:Arial,sans-serif;
-text-align:center;
-color:white;
-background:linear-gradient(
-180deg,#ff76c8,#ff4696,#7d3cff,#120021);
-}
-
-h1{
-font-size:60px;
-margin:10px;
-color:#ff9aed;
-text-shadow:0 0 10px #ff9aed,
-0 0 25px #00ffff;
-}
-
-#board{
-display:grid;
-grid-template-columns:repeat(6,min(60px,13vw));
-gap:5px;
-justify-content:center;
-margin:20px;
-}
-
-.tile{
-width:min(60px,13vw);
-height:min(60px,13vw);
-border:2px solid cyan;
-background:rgba(0,0,0,.2);
-display:flex;
-align-items:center;
-justify-content:center;
-font-size:28px;
-font-weight:bold;
-box-sizing:border-box;
-}
-
-.green{background:#00ff88;}
-.yellow{background:#ffd43b;}
-.gray{background:#444;}
-
-@keyframes flip{
-50%{transform:rotateX(90deg);}
-}
-
-.flip{animation:flip .5s;}
-
-input{
-font-size:24px;
-padding:8px;
-text-transform:uppercase;
-width:180px;
-text-align:center;
-}
-
-button{
-font-size:20px;
-padding:8px 15px;
-}
-
-#ticker{
-position:fixed;
-bottom:0;
-left:0;
-right:0;
-background:#220022;
-padding:10px;
-color:cyan;
-}
-
-/* ===== END SCREEN ===== */
-#endscreen{
-position:fixed;
-inset:0;
-background:rgba(10,0,25,.88);
-display:none;
-align-items:center;
-justify-content:center;
-z-index:100;
-}
-
-#endscreen.show{display:flex;}
-
-#endbox{
-background:linear-gradient(180deg,#2a0055,#120021);
-border:3px solid cyan;
-border-radius:16px;
-padding:30px 40px;
-max-width:340px;
-box-shadow:0 0 30px #00ffff,
-inset 0 0 20px rgba(255,154,237,.3);
-}
-
-#endtitle{
-font-size:44px;
-font-weight:bold;
-margin:0 0 10px;
-}
-
-#endtitle.win{
-color:#00ff88;
-text-shadow:0 0 15px #00ff88;
-}
-
-#endtitle.lose{
-color:#ff4696;
-text-shadow:0 0 15px #ff4696;
-}
-
-#endtext{
-font-size:20px;
-margin:10px 0 20px;
-}
-
-#endword{
-font-size:36px;
-font-weight:bold;
-letter-spacing:6px;
-color:#ffd43b;
-text-shadow:0 0 12px #ffd43b;
-}
+:root{--g:#00ff88;--y:#ffd43b}
+body.cb{--g:#f5793a;--y:#85c0f9}
+body{margin:0;padding-bottom:50px;font-family:Arial,sans-serif;text-align:center;color:#fff;min-height:100vh;background:linear-gradient(180deg,#ff76c8,#ff4696,#7d3cff,#120021) fixed}
+h1{font-size:clamp(36px,10vw,60px);margin:4px;color:#ff9aed;text-shadow:0 0 10px #ff9aed,0 0 25px #0ff}
+#bar{display:flex;justify-content:center;gap:8px;margin:6px}
+#bar button{font-size:22px;padding:4px 12px;cursor:pointer}
+#board{display:grid;grid-template-columns:repeat(6,min(52px,12vw));gap:5px;justify-content:center;margin:10px}
+.tile{aspect-ratio:1;border:2px solid #0ff;background:rgba(0,0,0,.25);display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:bold}
+.tile.f{border-color:#fff}
+.pop{animation:pop .1s}
+.flip{animation:flip .5s}
+.shake{animation:shake .4s}
+@keyframes pop{50%{transform:scale(1.15)}}
+@keyframes flip{50%{transform:rotateX(90deg)}}
+@keyframes shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+@keyframes bounce{40%{transform:translateY(-18px)}}
+.green{background:var(--g)!important;color:#000;border-color:var(--g)!important}
+.yellow{background:var(--y)!important;color:#000;border-color:var(--y)!important}
+.gray{background:#444!important;border-color:#444!important}
+.kr{display:flex;justify-content:center;gap:5px;margin:5px}
+.k{min-width:min(34px,8.2vw);height:48px;border:0;border-radius:6px;background:#5a2a9a;color:#fff;font-weight:bold;font-size:15px;cursor:pointer;padding:0 2px}
+.k.w{min-width:min(56px,13vw);font-size:12px}
+.k.gray{background:#2a1a3a!important}
+#toast{position:fixed;top:14px;left:50%;transform:translateX(-50%);background:#fff;color:#000;padding:10px 16px;border-radius:8px;font-weight:bold;z-index:20;display:none}
+#ticker{position:fixed;bottom:0;left:0;right:0;background:#220022;padding:10px;color:#0ff}
+.m{position:fixed;inset:0;background:rgba(10,0,25,.88);display:none;align-items:center;justify-content:center;z-index:9}
+.m.s{display:flex}
+.mb{background:#1c003d;border:3px solid #0ff;border-radius:16px;padding:18px 24px;max-width:340px;width:84%;max-height:88vh;overflow:auto;box-shadow:0 0 30px #0ff;text-align:center}
+.mb button{font-size:18px;padding:6px 14px;margin:6px 3px;cursor:pointer}
+.win{color:var(--g);text-shadow:0 0 15px var(--g)}
+.lose{color:#ff4696;text-shadow:0 0 15px #ff4696}
+.ans{font-size:34px;font-weight:bold;letter-spacing:6px;color:#ffd43b;margin:4px}
+#st{display:flex;justify-content:space-around;margin:10px 0}
+#st b{font-size:24px}
+.bar{display:flex;gap:6px;align-items:center;margin:3px 0}
+.bar i{background:#ff4696;font-style:normal;text-align:right;padding:2px 6px;min-width:12px;box-sizing:border-box}
+.row{display:flex;justify-content:space-between;align-items:center;font-size:18px;margin:14px 0}
+.row input{width:22px;height:22px}
+.ex{display:inline-block;width:28px;height:28px;line-height:28px;border:2px solid #0ff;font-weight:bold;margin:1px}
 </style>
 </head>
-
 <body>
 
-<div style="font-size:36px">
-🌴 🌴 🌴 🌴 🌴
-</div>
-
+<div style="font-size:30px">🌴 🌴 🌴 🌴 🌴</div>
 <h1>JERKDLE</h1>
-
 <div>🏎══════════════🏎</div>
+<p style="margin:6px">Welcome to Vice County &middot; <span id="daily"></span></p>
 
-<p>Welcome to Vice County</p>
-
-<p id="daily"></p>
+<div id="bar">
+<button id="snd" onclick="togSound()" title="Sound">🔇</button>
+<button onclick="show('how')" title="How to play">❓</button>
+<button onclick="show('set')" title="Settings">⚙️</button>
+<button onclick="showStats()" title="Stats">📊</button>
+</div>
 
 <div id="board"></div>
+<div id="kb"></div>
+<div id="toast"></div>
+<div id="ticker">🌴 Vice County Forecast: Neon skies tonight.</div>
 
-<input id="guess" maxlength="6">
-<button id="guessBtn" onclick="play()">Guess</button>
+<div class="m" id="how" onclick="if(event.target==this)hide(this)"><div class="mb">
+<h2>How to play</h2>
+<p>Guess the 6-letter word in 7 tries. After each guess the tiles show how close you were.</p>
+<p><span class="ex green">J</span> right letter, right spot</p>
+<p><span class="ex yellow">E</span> right letter, wrong spot</p>
+<p><span class="ex gray">R</span> letter not in the word</p>
+<p>A new word every day, the same for everyone.</p>
+<button onclick="hide(this)">Play</button>
+</div></div>
 
-<p id="msg"></p>
+<div class="m" id="set" onclick="if(event.target==this)hide(this)"><div class="mb">
+<h2>Settings</h2>
+<div class="row"><span>Hard mode<br><small>Must reuse revealed hints</small></span><input type="checkbox" id="hard" onchange="tog('hard',this)"></div>
+<div class="row"><span>Color-blind mode<br><small>Orange &amp; blue</small></span><input type="checkbox" id="cbx" onchange="tog('cb',this)"></div>
+<button onclick="hide(this)">Close</button>
+</div></div>
 
-<div id="ticker">
-🌴 Vice County Forecast: Neon skies tonight.
-</div>
-
-<div id="endscreen">
-<div id="endbox">
-<p id="endtitle"></p>
-<p id="endtext"></p>
-<p id="endword"></p>
-<button onclick="closeEnd()">View board</button>
-</div>
-</div>
+<div class="m" id="stats" onclick="if(event.target==this)hide(this)"><div class="mb">
+<div id="res"></div>
+<h3>Stats</h3>
+<div id="st"></div>
+<div id="ds"></div>
+<p id="cdw">Next puzzle in <b id="cd">--:--:--</b></p>
+<button id="sh" onclick="share()">Share 📋</button>
+<button onclick="hide(this)">Close</button>
+</div></div>
 
 <script>
+const L=6,T=7,$=id=>document.getElementById(id);
 
-const WORD_LENGTH=6;
-const MAX_GUESSES=6;
-const TOTAL_TILES=WORD_LENGTH*MAX_GUESSES;
+/* ===== YOUR ANSWER WORDS (rotate one per day) ===== */
+const words=["JERKED","WANKED","JENKED","HOGGED","JACKED","GOONED","JELKED","PUMPED","GRIPED","STROKE","JERKIN","THRUST","STEWIE","BRIANG","JENKEM","JENKUM","POOPED","PISSED"];
+/* Optional: force a word on a date, e.g. "2026-12-25":"PUMPED" */
+const schedule={};
 
-/* ====== EDIT THIS LIST ======
-   The game rotates through these in order, one per day. */
-const words=[
-"JERKED",
-"WANKED",
-"JENKED",
-"HOGGED",
-"JACKED",
-"GOONED",
-"JELKED",
-"PUMPED",
-"GRIPED",
-"STROKE",
-"JERKIN",
-"THRUST",
-"STEWIE",
-"BRIANG",
-"JENKEM",
-"POOPED",
-"PISSED"
-].map(w=>w.toUpperCase());
+const ls={
+g:(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}},
+s:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+};
 
-words.forEach(w=>{
-    if(w.length!==WORD_LENGTH)
-        console.warn(w+" is not "+WORD_LENGTH+" letters!");
+const now=new Date(),Y=now.getFullYear(),M=now.getMonth(),D=now.getDate();
+const dk=Y+"-"+String(M+1).padStart(2,"0")+"-"+String(D).padStart(2,"0");
+const day=Math.floor((Date.UTC(Y,M,D)-Date.UTC(2026,0,1))/86400000);
+const answer=(schedule[dk]||words[Math.abs(day)%words.length]).toUpperCase();
+$("daily").textContent="Puzzle #"+day;
+
+const key="jk7-"+day+"-"+answer;
+let G=ls.g(key,[]),cur="",over=false,busy=false;
+let set=ls.g("jk-set",{snd:0,hard:0,cb:0});
+let stats=ls.g("jk-stats",{p:0,w:0,s:0,m:0,d:Array(T).fill(0),l:-1});
+
+/* valid guesses: loaded from words.txt (any 6 letters allowed if it can't load) */
+let valid=null;
+fetch("words.txt").then(r=>r.ok?r.text():Promise.reject()).then(t=>{
+valid=new Set(t.split(/\s+/).map(w=>w.toUpperCase()));
+words.forEach(w=>valid.add(w));
+}).catch(()=>{});
+
+/* ===== build board + keyboard ===== */
+for(let i=0;i<L*T;i++){const d=document.createElement("div");d.className="tile";d.id="t"+i;$("board").appendChild(d)}
+const tile=(r,i)=>$("t"+(r*L+i));
+["QWERTYUIOP","ASDFGHJKL","*ZXCVBNM#"].forEach(r=>{
+const d=document.createElement("div");d.className="kr";
+[...r].forEach(c=>{
+const b=document.createElement("button");b.className="k";
+const k=c=="*"?"ENTER":c=="#"?"BACK":c;
+b.dataset.k=k;b.textContent=c=="*"?"ENTER":c=="#"?"⌫":c;
+if(c=="*"||c=="#")b.classList.add("w");
+b.onclick=()=>press(k);d.appendChild(b);
+});
+$("kb").appendChild(d);
 });
 
-const start=new Date("2026-01-01");
-const today=new Date();
+/* ===== sound ===== */
+let ac;
+function beep(f,d=.08,type="square",delay=0){
+if(!set.snd)return;
+try{
+ac=ac||new(window.AudioContext||window.webkitAudioContext)();
+const o=ac.createOscillator(),g=ac.createGain(),s=ac.currentTime+delay;
+o.type=type;o.frequency.value=f;
+g.gain.setValueAtTime(.05,s);g.gain.exponentialRampToValueAtTime(.001,s+d);
+o.connect(g);g.connect(ac.destination);o.start(s);o.stop(s+d);
+}catch(e){}
+}
+function togSound(){set.snd=set.snd?0:1;ls.s("jk-set",set);applySet();beep(660)}
 
-const day=Math.floor(
-(today-start)/(1000*60*60*24)
-);
+/* ===== settings ===== */
+function applySet(){
+document.body.classList.toggle("cb",!!set.cb);
+$("snd").textContent=set.snd?"🔊":"🔇";
+$("hard").checked=!!set.hard;$("cbx").checked=!!set.cb;
+}
+function tog(k,el){
+if(k=="hard"&&el.checked&&G.length&&!over){el.checked=false;return toast("Hard mode can only be turned on before your first guess")}
+set[k]=el.checked?1:0;ls.s("jk-set",set);applySet();
+}
+applySet();
 
-const answer=
-words[Math.abs(day)%words.length];
+/* ===== helpers ===== */
+const show=id=>$(id).classList.add("s");
+const hide=el=>(el.closest?el.closest(".m"):el).classList.remove("s");
+let tt;
+function toast(m){const t=$("toast");t.textContent=m;t.style.display="block";clearTimeout(tt);tt=setTimeout(()=>t.style.display="none",1600)}
+function shake(){for(let i=0;i<L;i++){const t=tile(G.length,i);t.classList.add("shake");setTimeout(()=>t.classList.remove("shake"),400)}}
 
-document.getElementById("daily")
-.innerHTML="Puzzle #" + day;
-
-const boardEl=
-document.getElementById("board");
-
-for(let i=0;i<TOTAL_TILES;i++){
-
-let d=document.createElement("div");
-
-d.className="tile";
-
-d.id="t"+i;
-
-boardEl.appendChild(d);
-
+function score(g){
+const c=Array(L).fill("gray"),r=answer.split("");
+for(let i=0;i<L;i++)if(g[i]===answer[i]){c[i]="green";r[i]=0}
+for(let i=0;i<L;i++)if(c[i]!="green"){const x=r.indexOf(g[i]);if(x>-1){c[i]="yellow";r[x]=0}}
+return c;
 }
 
-let row=0;
-let gameOver=false;
-
-const saveKey="jerkdle6-"+day;
-
-function endGameUI(){
-
-    document.getElementById("guess")
-        .disabled=true;
-
-    document.getElementById("guessBtn")
-        .disabled=true;
+const rank={gray:1,yellow:2,green:3};
+function kc(l,c){
+const b=document.querySelector('[data-k="'+l+'"]');if(!b)return;
+const o=["green","yellow","gray"].find(x=>b.classList.contains(x));
+if(!o||rank[c]>rank[o]){b.classList.remove("gray","yellow","green");b.classList.add(c)}
 }
 
-/* ===== END SCREEN ===== */
-function showEnd(won,guessCount){
-
-    const title=document.getElementById("endtitle");
-    const text=document.getElementById("endtext");
-    const wordEl=document.getElementById("endword");
-
-    if(won){
-
-        title.className="win";
-        title.innerHTML="🎉 YOU WIN!";
-        text.innerHTML=
-            "Solved in "+guessCount+
-            (guessCount===1?" guess":" guesses")+
-            ". Come back tomorrow!";
-        wordEl.innerHTML="";
-
-    }else{
-
-        title.className="lose";
-        title.innerHTML="💀 GAME OVER";
-        text.innerHTML="The word was:";
-        wordEl.innerHTML=answer;
-
-    }
-
-    document.getElementById("endscreen")
-        .classList.add("show");
+function paint(r,g,anim){
+const c=score(g);
+for(let i=0;i<L;i++){
+const t=tile(r,i);t.textContent=g[i];t.classList.add("f");
+const ap=()=>{t.classList.add(c[i]);kc(g[i],c[i])};
+if(anim){
+setTimeout(()=>{t.classList.add("flip");beep(400+i*70,.1,"triangle")},i*250);
+setTimeout(ap,i*250+250);
+}else ap();
+}
+return c;
 }
 
-function closeEnd(){
-
-    document.getElementById("endscreen")
-        .classList.remove("show");
+function draw(){
+if(over)return;
+for(let i=0;i<L;i++){const t=tile(G.length,i);t.textContent=cur[i]||"";t.classList.toggle("f",!!cur[i])}
 }
 
-function saveGame(){
+/* ===== input ===== */
+function press(k){
+if(over||busy)return;
+if(k=="ENTER")return submit();
+if(k=="BACK")cur=cur.slice(0,-1);
+else if(cur.length<L&&/^[A-Z]$/.test(k)){
+cur+=k;beep(600,.05);
+const t=tile(G.length,cur.length-1);t.classList.add("pop");setTimeout(()=>t.classList.remove("pop"),100);
+}else return;
+draw();
+}
+document.addEventListener("keydown",e=>{
+if(e.ctrlKey||e.metaKey||e.altKey||document.querySelector(".m.s"))return;
+if(e.key=="Enter"){e.preventDefault();press("ENTER")}
+else if(e.key=="Backspace")press("BACK");
+else if(/^[a-zA-Z]$/.test(e.key))press(e.key.toUpperCase());
+});
 
-    const data={
-        row,
-        gameOver,
-        board:[]
-    };
-
-    for(let i=0;i<TOTAL_TILES;i++){
-
-        let tile=document.getElementById("t"+i);
-
-        data.board.push({
-            letter:tile.innerHTML,
-            classes:[...tile.classList]
-        });
-    }
-
-    localStorage.setItem(
-        saveKey,
-        JSON.stringify(data)
-    );
+function hardErr(){
+for(const g of G){const c=score(g);
+for(let i=0;i<L;i++){
+if(c[i]=="green"&&cur[i]!=g[i])return"Letter "+(i+1)+" must be "+g[i];
+if(c[i]=="yellow"&&!cur.includes(g[i]))return"Guess must contain "+g[i];
+}}
+return"";
 }
 
-function loadGame(){
-
-    const saved=
-        localStorage.getItem(saveKey);
-
-    if(!saved)return;
-
-    const data=JSON.parse(saved);
-
-    row=data.row;
-    gameOver=data.gameOver;
-
-    data.board.forEach((cell,i)=>{
-
-        let tile=
-            document.getElementById("t"+i);
-
-        tile.innerHTML=cell.letter;
-
-        cell.classes.forEach(c=>{
-            if(c!=="flip" && c!=="tile")
-                tile.classList.add(c);
-        });
-
-    });
-
-    if(gameOver){
-
-        endGameUI();
-
-        const lastRow=Math.min(row,MAX_GUESSES-1);
-        let won=true;
-        for(let i=0;i<WORD_LENGTH;i++){
-            if(!document.getElementById(
-                "t"+(lastRow*WORD_LENGTH+i))
-                .classList.contains("green")) won=false;
-        }
-
-        document.getElementById("msg").innerHTML=
-            won ? "🎉 Correct!"
-                : "Game Over. Word was "+answer;
-
-        showEnd(won,lastRow+1);
-    }
-}
-
-loadGame();
-
-function play(){
-
-if(gameOver)return;
-
-let guessEl=document.getElementById("guess");
-
-let guess=guessEl.value.toUpperCase();
-
-if(guess.length!==WORD_LENGTH)return;
-
-let rem=answer.split("");
-
-let colors=Array(WORD_LENGTH).fill("gray");
-
-/* Pass 1: greens */
-for(let i=0;i<WORD_LENGTH;i++){
-
-if(guess[i]===answer[i]){
-
-colors[i]="green";
-
-rem[i]=null;
-
-}
-
-}
-
-/* Pass 2: yellows (handles duplicate letters) */
-for(let i=0;i<WORD_LENGTH;i++){
-
-if(colors[i]==="green")
-continue;
-
-let idx=
-rem.indexOf(guess[i]);
-
-if(idx!==-1){
-
-colors[i]="yellow";
-
-rem[idx]=null;
-
-}
-
-}
-
-for(let i=0;i<WORD_LENGTH;i++){
-
-let tile=
-document.getElementById(
-"t"+(row*WORD_LENGTH+i)
-);
-
-tile.innerHTML=guess[i];
-
+function submit(){
+if(cur.length<L){shake();beep(150,.15,"sawtooth");return toast("Not enough letters")}
+if(valid&&!valid.has(cur)){shake();beep(150,.15,"sawtooth");return toast("Not in word list")}
+if(set.hard){const e=hardErr();if(e){shake();return toast(e)}}
+const g=cur,r=G.length;
+cur="";G.push(g);ls.s(key,G);busy=true;
+paint(r,g,1);
 setTimeout(()=>{
-
-tile.classList.add("flip");
-tile.classList.add(colors[i]);
-
-saveGame();
-
-},i*250);
-
+busy=false;
+if(g==answer)finish(1);else if(G.length>=T)finish(0);
+},L*250+600);
 }
 
-guessEl.value="";
-
-/* wait for the tiles to finish flipping before the end screen */
-const endDelay=WORD_LENGTH*250+600;
-
-if(guess===answer){
-
-gameOver=true;
-
-document.getElementById("msg")
-.innerHTML="🎉 Correct!";
-
-endGameUI();
-
-saveGame();
-
-const guessCount=row+1;
-
-setTimeout(()=>showEnd(true,guessCount),endDelay);
-
-return;
-
+function finish(w){
+over=true;
+if(stats.l!==day){
+stats.p++;
+if(w){stats.w++;stats.d[G.length-1]++;stats.s=stats.l===day-1?stats.s+1:1;stats.m=Math.max(stats.m,stats.s)}
+else stats.s=0;
+stats.l=day;ls.s("jk-stats",stats);
+}
+if(w){
+for(let i=0;i<L;i++)tile(G.length-1,i).style.animation="bounce .6s "+(i*.1)+"s";
+[523,659,784,1047].forEach((f,i)=>beep(f,.2,"triangle",i*.12));
+}else[300,250,200].forEach((f,i)=>beep(f,.25,"sawtooth",i*.2));
+setTimeout(showStats,w?1300:600);
 }
 
-row++;
-
-if(row>=MAX_GUESSES){
-
-gameOver=true;
-
-document.getElementById("msg")
-.innerHTML=
-"Game Over. Word was "+
-answer;
-
-endGameUI();
-
-saveGame();
-
-setTimeout(()=>showEnd(false,MAX_GUESSES),endDelay);
-
+/* ===== stats / end screen ===== */
+function showStats(){
+const w=over&&G[G.length-1]==answer;
+$("res").innerHTML=over?(w
+?'<h2 class="win">🎉 YOU WIN!</h2><p>Solved in '+G.length+(G.length>1?" guesses":" guess")+'</p>'
+:'<h2 class="lose">💀 GAME OVER</h2><p>The word was</p><p class="ans">'+answer+'</p>'):"";
+$("sh").style.display=over?"":"none";
+$("cdw").style.display=over?"":"none";
+const s=stats,mx=Math.max(1,...s.d);
+$("st").innerHTML=[[s.p,"Played"],[s.p?Math.round(100*s.w/s.p):0,"Win %"],[s.s,"Streak"],[s.m,"Best"]]
+.map(a=>"<div><b>"+a[0]+"</b><br><small>"+a[1]+"</small></div>").join("");
+$("ds").innerHTML=s.d.map((n,i)=>'<div class="bar"><span>'+(i+1)+'</span><i style="width:'+(10+n/mx*80)+'%">'+n+"</i></div>").join("");
+show("stats");
 }
-
-}
-
-
-const news=[
-"🌴 Neon skies tonight.",
-"🏎 Ocean Drive traffic slow.",
-"🎵 Synthwave radio booming.",
-"🌊 Sunset expected at 7 PM.",
-"📰 Daily puzzle updated."
-];
-
-let n=0;
 
 setInterval(()=>{
+const n=new Date(),m=new Date(n.getFullYear(),n.getMonth(),n.getDate()+1),s=Math.floor((m-n)/1000),p=x=>String(x).padStart(2,"0");
+$("cd").textContent=p(s/3600|0)+":"+p(s%3600/60|0)+":"+p(s%60);
+},1000);
 
-n++;
+function share(){
+const em={green:set.cb?"🟧":"🟩",yellow:set.cb?"🟦":"🟨",gray:"⬛"};
+const w=G[G.length-1]==answer;
+const t="JERKDLE #"+day+" "+(w?G.length:"X")+"/"+T+"\n"+G.map(g=>score(g).map(c=>em[c]).join("")).join("\n")+"\n"+location.href;
+(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast("Copied to clipboard!"),()=>prompt("Copy your result:",t));
+}
 
-document.getElementById("ticker")
-.innerHTML=news[n%news.length];
+/* ===== start ===== */
+G.forEach((g,i)=>paint(i,g,0));
+if(G.length&&(G[G.length-1]==answer||G.length>=T)){over=true;setTimeout(showStats,400)}
+else if(!ls.g("jk-seen",0)){ls.s("jk-seen",1);show("how")}
 
-},3000);
-
-document.getElementById("guess")
-.addEventListener("keydown",e=>{
-    if(e.key==="Enter")play();
-});
-
+const news=["🌴 Neon skies tonight.","🏎 Ocean Drive traffic slow.","🎵 Synthwave radio booming.","🌊 Sunset expected at 7 PM.","📰 Daily puzzle updated."];
+let n=0;
+setInterval(()=>{n++;$("ticker").textContent=news[n%news.length]},3000);
 </script>
-
 </body>
 </html>
