@@ -127,6 +127,9 @@ words[Math.abs(day)%words.length];
 document.getElementById("daily")
 .innerHTML="Puzzle #" + day;
 
+const boardEl=
+document.getElementById("board");
+
 for(let i=0;i<24;i++){
 
 let d=document.createElement("div");
@@ -135,13 +138,80 @@ d.className="tile";
 
 d.id="t"+i;
 
-board.appendChild(d);
+boardEl.appendChild(d);
 
 }
 
+loadGame();
+}
+
 let row=0;
+let gameOver=false;
+
+const saveKey="jerkdle-"+day;
+
+function saveGame(){
+
+    const data={
+        row,
+        gameOver,
+        board:[]
+    };
+
+    for(let i=0;i<24;i++){
+
+        let tile=document.getElementById("t"+i);
+
+        data.board.push({
+            letter:tile.innerHTML,
+            classes:[...tile.classList]
+        });
+    }
+
+    localStorage.setItem(
+        saveKey,
+        JSON.stringify(data)
+    );
+}
+
+function loadGame(){
+
+    const saved=
+        localStorage.getItem(saveKey);
+
+    if(!saved)return;
+
+    const data=JSON.parse(saved);
+
+    row=data.row;
+    gameOver=data.gameOver;
+
+    data.board.forEach((cell,i)=>{
+
+        let tile=
+            document.getElementById("t"+i);
+
+        tile.innerHTML=cell.letter;
+
+        cell.classes.forEach(c=>
+            tile.classList.add(c)
+        );
+
+    });
+
+    if(gameOver){
+
+        document.getElementById("guess")
+            .disabled=true;
+
+        document.querySelector("button")
+            .disabled=true;
+    }
+}
 
 function play(){
+
+if(gameOver)return;
 
 let guess=
 document.getElementById("guess")
@@ -199,14 +269,25 @@ setTimeout(()=>{
 tile.classList.add("flip");
 tile.classList.add(colors[i]);
 
+saveGame();
+
 },i*250);
 
 }
-
 if(guess===answer){
 
-msg.innerHTML=
-"🎉 Correct!";
+gameOver=true;
+
+document.getElementById("msg")
+.innerHTML="🎉 Correct!";
+
+document.getElementById("guess")
+.disabled=true;
+
+document.querySelector("button")
+.disabled=true;
+
+saveGame();
 
 return;
 
@@ -216,14 +297,21 @@ row++;
 
 if(row>=6){
 
-msg.innerHTML=
-"Game Over. Word was " +
+gameOver=true;
+
+document.getElementById("msg")
+.innerHTML=
+"Game Over. Word was "+
 answer;
 
-}
-
 document.getElementById("guess")
-.value="";
+.disabled=true;
+
+document.querySelector("button")
+.disabled=true;
+
+saveGame();
+
 }
 
 const news=[
