@@ -59,8 +59,10 @@ h1{font-size:clamp(36px,10vw,60px);margin:2px;color:#ff9aed;animation:glow 2.5s 
 .row input{width:22px;height:22px}
 .ex{display:inline-block;width:28px;height:28px;line-height:28px;border:2px solid #0ff;font-weight:bold;margin:1px}
 #gbox{margin:8px}
-#gi{font-size:20px;padding:8px;width:150px;text-align:center;text-transform:uppercase;letter-spacing:3px;border:2px solid #0ff;border-radius:8px;background:#120021;color:#fff}
+#gi,#pli{font-size:20px;padding:8px;width:150px;text-align:center;text-transform:uppercase;letter-spacing:3px;border:2px solid #0ff;border-radius:8px;background:#120021;color:#fff}
 #gbox button{font-size:18px;padding:8px 14px;margin-left:6px;cursor:pointer}
+.plr{margin:6px 0}
+.plr .ex{width:38px;height:38px;line-height:38px;font-size:20px;margin:2px}
 @media(prefers-reduced-motion:reduce){body,h1,#palms,#lab,.mp{animation:none!important}}
 </style>
 </head>
@@ -91,7 +93,7 @@ h1{font-size:clamp(36px,10vw,60px);margin:2px;color:#ff9aed;animation:glow 2.5s 
 <p><span class="ex green">J</span> right letter, right spot</p>
 <p><span class="ex yellow">E</span> right letter, wrong spot</p>
 <p><span class="ex gray">R</span> not in the word</p>
-<p>New daily word for everyone. Use 🎮 for practice, the Poopy Challenge and past puzzles.</p>
+<p>New daily word for everyone. Use 🎮 for practice, the Poopy Challenge, the Poople and past puzzles.</p>
 <button onclick="hide(this)">Play</button>
 </div></div>
 
@@ -100,7 +102,21 @@ h1{font-size:clamp(36px,10vw,60px);margin:2px;color:#ff9aed;animation:glow 2.5s 
 <button class="md" onclick="start('daily');hide(this)">📅 Daily puzzle</button>
 <button class="md" onclick="start('practice');hide(this)">🎲 Practice<br><small>Unlimited random words</small></button>
 <button class="md" onclick="start('poopy');hide(this)">💩 Poopy Challenge<br><small>Your first 3 guesses are POOPED. 4 left to solve it.</small></button>
+<button class="md" onclick="hide(this);openPoople()">🪜 The Poople<br><small>Daily word ladder: turn the start word into JERK</small></button>
 <button class="md" onclick="hide(this);showArch()">🗂 Past puzzles</button>
+</div></div>
+
+<div class="m" id="pl"><div class="mb">
+<h2>🪜 THE POOPLE</h2>
+<p><small>Change one letter at a time, making a real word each step, until you reach <b>JERK</b>.</small></p>
+<p id="plst"></p>
+<div id="pls"></div>
+<div id="plin"><input id="pli" maxlength="4" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go" placeholder="NEXT WORD"><button onclick="plGo()">Go</button></div>
+<div id="plm"></div>
+<button id="plu" onclick="plUndo()">Undo ↩</button>
+<button id="plh" onclick="plHint()">Hint 💡</button>
+<button id="plsh" onclick="plShare()">Share 📋</button>
+<button onclick="hide(this)">Close</button>
 </div></div>
 
 <div class="m" id="arch" onclick="if(event.target==this)hide(this)"><div class="mb">
@@ -135,6 +151,9 @@ const words=["JERKED","WANKED","JENKED","HOGGED","JACKED","GOONED","JELKED","PUM
 /* Optional: force a word on a date, e.g. "2026-12-25":"PUMPED" */
 const schedule={};
 
+/* ===== POOPLE start words (all checked: each can reach JERK in 3-5 steps) ===== */
+const starts=["BEAT","WANK","HOGS","PUMP","POOL","BOAT","HAND","LOVE","SAND","FISH","FIRE","HOLE","LAKE","MINE","NOSE","TALK","ROCK","DUCK","BEER","CAKE","FARM","GAME","HAIR","KICK","MILK","NAIL","PINK","WAVE","YARD","CAVE","DIRT","FAST","HEAD","JOKE","KEEP","LIFE","NEXT","PLAN","WALK","WORD","YEAR","VERY","BARN","DEEP","FEEL","HOPE","LAND","MAKE","NAME","PAST","SAFE","TEAM"];
+
 const ls={
 g:(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}},
 s:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
@@ -157,6 +176,14 @@ fetch("words.txt",{cache:"no-cache"}).then(r=>r.ok?r.text():Promise.reject("HTTP
 valid=new Set(t.split(/\s+/).map(w=>w.trim().toUpperCase()).filter(Boolean));
 words.forEach(w=>valid.add(w));
 }).catch(e=>console.warn("words.txt failed to load:",e));
+
+/* 4-letter words for the Poople (from words4.txt) */
+let v4=null,dj={};
+fetch("words4.txt",{cache:"no-cache"}).then(r=>r.ok?r.text():Promise.reject("HTTP "+r.status)).then(t=>{
+v4=new Set(t.split(/\s+/).map(w=>w.trim().toUpperCase()).filter(Boolean));
+v4.add("JERK");
+bfs();
+}).catch(e=>console.warn("words4.txt failed to load:",e));
 
 /* ===== board + keyboard ===== */
 for(let i=0;i<L*T;i++){const d=document.createElement("div");d.className="tile";d.id="t"+i;$("board").appendChild(d)}
@@ -203,7 +230,10 @@ applySet();
 const show=id=>$(id).classList.add("s");
 const hide=el=>(el.closest?el.closest(".m"):el).classList.remove("s");
 let tt;
-function toast(m){const t=$("toast");t.textContent=m;t.style.display="block";clearTimeout(tt);tt=setTimeout(()=>t.style.display="none",1600)}
+function toast(m){const t=$("toast");t.textContent=m;t.style.display="block";clearTimeout(tt);tt=setTimeout(()=>t.style.display="none",1800)}
+function copy(t){
+(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast("Copied to clipboard!"),()=>prompt("Copy your result:",t));
+}
 function shake(){for(let i=0;i<L;i++){const t=tile(G.length,i);t.classList.add("shake");setTimeout(()=>t.classList.remove("shake"),400)}}
 
 function score(g){
@@ -367,8 +397,89 @@ function share(){
 const em={green:set.cb?"🟧":"🟩",yellow:set.cb?"🟦":"🟨",gray:"⬛"};
 const w=G[G.length-1]==answer;
 const head={daily:"JERKDLE #"+dayN,archive:"JERKDLE Archive #"+dayN,practice:"JERKDLE Practice",poopy:"JERKDLE 💩 Poopy Challenge #"+dayN}[mode];
-const t=head+" "+(w?G.length:"X")+"/"+T+"\n"+G.map(g=>score(g).map(c=>em[c]).join("")).join("\n")+"\n"+location.href;
-(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast("Copied to clipboard!"),()=>prompt("Copy your result:",t));
+copy(head+" "+(w?G.length:"X")+"/"+T+"\n"+G.map(g=>score(g).map(c=>em[c]).join("")).join("\n")+"\n"+location.href);
+}
+
+/* ===== THE POOPLE (daily word ladder to JERK) ===== */
+let PL=null;
+
+function nbrs(w){
+const r=[];
+for(let i=0;i<4;i++)for(let k=65;k<91;k++){
+const c=String.fromCharCode(k);
+if(c!=w[i]){const x=w.slice(0,i)+c+w.slice(i+1);if(v4.has(x))r.push(x)}
+}
+return r;
+}
+/* distance from every word to JERK (gives par + hints) */
+function bfs(){
+dj={JERK:0};const q=["JERK"];
+for(let h=0;h<q.length;h++){const w=q[h];nbrs(w).forEach(x=>{if(!(x in dj)){dj[x]=dj[w]+1;q.push(x)}})}
+}
+function plStart(){
+for(let i=0;i<starts.length;i++){const s=starts[(today+i)%starts.length];if(dj[s]>=2)return s}
+return"BEAT";
+}
+function plSave(){ls.s("jkpl-"+today,{s:PL.steps,h:PL.h,d:PL.done})}
+
+function openPoople(){
+if(!v4)return toast("words4.txt didn't load - is it uploaded to your repo?");
+const st=plStart(),sv=ls.g("jkpl-"+today,null);
+PL={par:dj[st],steps:sv&&sv.s&&sv.s[0]==st?sv.s:[st],h:sv?sv.h||0:0,done:!!(sv&&sv.d&&sv.s[0]==st)};
+plRender();
+show("pl");
+}
+
+function plRender(){
+const w=PL.steps;let h="";
+w.forEach((x,i)=>{
+const p=w[i-1];
+h+='<div class="plr">'+[...x].map((c,j)=>'<span class="ex'+(p&&p[j]!=c?" green":"")+'">'+c+"</span>").join("")+"</div>";
+});
+if(!PL.done)h+='<div class="plr">'+[..."JERK"].map(c=>'<span class="ex" style="opacity:.35">'+c+"</span>").join("")+"</div>";
+$("pls").innerHTML=h;
+const n=w.length-1;
+$("plst").innerHTML="Steps: <b>"+n+"</b> &middot; Par: <b>"+PL.par+"</b>"+(PL.h?" &middot; Hints: "+PL.h:"");
+$("plm").innerHTML=PL.done?'<div class="mp">MISSION PASSED!</div><p>JERK in '+n+(n==1?" step":" steps")+(n==PL.par?" - PERFECT! ⭐":"")+"</p>":"";
+$("plin").style.display=PL.done?"none":"";
+$("plu").style.display=PL.done?"none":"";
+$("plh").style.display=PL.done?"none":"";
+$("plsh").style.display=PL.done?"":"none";
+$("plu").disabled=w.length<2;
+}
+
+function plGo(){
+if(!PL||PL.done)return;
+const x=$("pli").value.toUpperCase().trim(),c=PL.steps[PL.steps.length-1];
+if(!/^[A-Z]{4}$/.test(x))return toast("Enter a 4-letter word");
+if(!v4.has(x))return toast("Not in word list");
+let d=0;for(let i=0;i<4;i++)if(x[i]!=c[i])d++;
+if(d!=1)return toast("Change exactly one letter");
+if(PL.steps.includes(x))return toast("Already used");
+PL.steps.push(x);$("pli").value="";
+if(x=="JERK"){PL.done=true;[523,659,784,1047].forEach((f,i)=>beep(f,.2,"triangle",i*.12))}else beep(600,.05);
+plSave();plRender();
+}
+$("pli").addEventListener("keydown",e=>{if(e.key=="Enter"){e.preventDefault();plGo()}});
+
+function plUndo(){
+if(!PL||PL.done||PL.steps.length<2)return;
+PL.steps.pop();plSave();plRender();
+}
+
+function plHint(){
+if(!PL||PL.done)return;
+const c=PL.steps[PL.steps.length-1];
+if(!(c in dj))return toast("That word can't reach JERK - try Undo");
+const nx=nbrs(c).find(x=>dj[x]==dj[c]-1&&!PL.steps.includes(x));
+if(!nx)return toast("No hint available - try Undo");
+PL.h++;plSave();plRender();
+toast("Try: "+nx);
+}
+
+function plShare(){
+const n=PL.steps.length-1;
+copy("JERKDLE Poople #"+today+"\n"+PL.steps[0]+" ➜ JERK in "+n+(n==1?" step":" steps")+" (par "+PL.par+")"+(n==PL.par?" ⭐":"")+(PL.h?" · "+PL.h+(PL.h>1?" hints":" hint"):"")+"\n"+location.href);
 }
 
 /* ===== go ===== */
