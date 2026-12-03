@@ -58,6 +58,9 @@ h1{font-size:clamp(36px,10vw,60px);margin:2px;color:#ff9aed;animation:glow 2.5s 
 .row{display:flex;justify-content:space-between;align-items:center;font-size:18px;margin:14px 0}
 .row input{width:22px;height:22px}
 .ex{display:inline-block;width:28px;height:28px;line-height:28px;border:2px solid #0ff;font-weight:bold;margin:1px}
+#gbox{margin:8px}
+#gi{font-size:20px;padding:8px;width:150px;text-align:center;text-transform:uppercase;letter-spacing:3px;border:2px solid #0ff;border-radius:8px;background:#120021;color:#fff}
+#gbox button{font-size:18px;padding:8px 14px;margin-left:6px;cursor:pointer}
 @media(prefers-reduced-motion:reduce){body,h1,#palms,#lab,.mp{animation:none!important}}
 </style>
 </head>
@@ -77,6 +80,7 @@ h1{font-size:clamp(36px,10vw,60px);margin:2px;color:#ff9aed;animation:glow 2.5s 
 </div>
 
 <div id="board"></div>
+<div id="gbox"><input id="gi" maxlength="6" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go" placeholder="TYPE HERE"><button id="gb" onclick="press('ENTER')">Guess</button></div>
 <div id="kb"></div>
 <div id="toast"></div>
 <div id="ticker">🌴 Vice County Forecast: Neon skies tonight.</div>
@@ -230,6 +234,7 @@ return c;
 }
 
 function draw(){
+$("gi").value=cur;
 if(over)return;
 for(let i=0;i<L;i++){const t=tile(G.length,i);t.textContent=cur[i]||"";t.classList.toggle("f",!!cur[i])}
 }
@@ -239,7 +244,18 @@ function wanted(){
 const lost=over&&G[G.length-1]!=answer,n=lost?T:G.length;
 $("wl").innerHTML="<b>WANTED</b>"+Array.from({length:T},(_,i)=>"<span"+(i<n?' class="on"':"")+">★</span>").join("");
 $("wl").className=n>=5?"hot":"";
+$("gi").value=cur;$("gi").disabled=over;$("gb").disabled=over;
 }
+
+/* typing in the text box */
+$("gi").addEventListener("input",e=>{
+if(over||busy){e.target.value=cur;return}
+cur=e.target.value.toUpperCase().replace(/[^A-Z]/g,"").slice(0,L);
+beep(600,.05);draw();
+});
+$("gi").addEventListener("keydown",e=>{
+if(e.key=="Enter"){e.preventDefault();press("ENTER")}
+});
 
 /* ===== start / switch mode ===== */
 function pick(){let p;do p=words[Math.random()*words.length|0];while(p==answer);return p}
@@ -269,7 +285,7 @@ const t=tile(G.length,cur.length-1);t.classList.add("pop");setTimeout(()=>t.clas
 draw();
 }
 document.addEventListener("keydown",e=>{
-if(e.ctrlKey||e.metaKey||e.altKey||document.querySelector(".m.s"))return;
+if(e.target.id=="gi"||e.ctrlKey||e.metaKey||e.altKey||document.querySelector(".m.s"))return;
 if(e.key=="Enter"){e.preventDefault();press("ENTER")}
 else if(e.key=="Backspace")press("BACK");
 else if(/^[a-zA-Z]$/.test(e.key))press(e.key.toUpperCase());
